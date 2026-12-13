@@ -188,7 +188,10 @@
     ];
     $('diagnostics').textContent = lines.join('\n');
     $('step-result').hidden = false;
-    renderChecks(records);
+    const mm = detected.mapping;
+    renderChecks(records, {
+      source: table.source, hasStatusCategory: mm.statusCategory != null, hasResolution: mm.resolution != null,
+    });
   }
 
   // ---- checks ----
@@ -231,10 +234,10 @@
     return s;
   }
 
-  function renderChecks(records) {
-    const m = detected.mapping;
+  // opts: { source: 'file' | 'sample' | 'jira', hasStatusCategory, hasResolution }
+  function renderChecks(records, opts) {
     const res = EDC.checks.runChecks(records, {
-      today: TODAY.day, hasStatusCategory: m.statusCategory != null, hasResolution: m.resolution != null,
+      today: TODAY.day, hasStatusCategory: opts.hasStatusCategory, hasResolution: opts.hasResolution,
     });
     $('today-line').textContent = `Today: ${D(TODAY.day)}${TODAY.fixed ? ' (set by ?today=)' : ''}. Done children are included in the date range.`;
 
@@ -249,8 +252,8 @@
     const notes = $('check-notes');
     notes.textContent = '';
     if (!res.doneKnown) notes.appendChild(el('li', 'No Status category or Resolution column, so "not done" checks were skipped.'));
-    if (res.orphans.length) notes.appendChild(el('li', `${res.orphans.length} work items point to a parent that is not in this CSV: ${res.orphans.slice(0, 10).join(', ')}${res.orphans.length > 10 ? ', …' : ''}`));
-    if (t.parents === 0) notes.appendChild(el('li', 'No parent with children was found. Check the Parent columns.'));
+    if (res.orphans.length) notes.appendChild(el('li', `${res.orphans.length} work items point to a parent that is not in this ${opts.source === 'jira' ? 'search' : 'CSV'}: ${res.orphans.slice(0, 10).join(', ')}${res.orphans.length > 10 ? ', …' : ''}`));
+    if (t.parents === 0) notes.appendChild(el('li', opts.source === 'jira' ? 'No parent with children was found. Make sure the JQL includes both parents and their children.' : 'No parent with children was found. Check the Parent columns.'));
 
     const list = $('parent-list');
     list.textContent = '';
@@ -274,7 +277,8 @@
     // Usage count: once per load, only when a check actually produced results.
     if (!counted && t.parents > 0) {
       counted = true;
-      if (table.source === 'sample') EDC.track.sampleChecked();
+      if (opts.source === 'sample') EDC.track.sampleChecked();
+      else if (opts.source === 'jira') EDC.track.bookmarkletChecked(records.length);
       else EDC.track.csvChecked(records.length);
     }
   }
@@ -296,6 +300,77 @@
     readFile(e.dataTransfer.files[0]);
   });
   $('sample').addEventListener('click', () => loadText(EDC.SAMPLE_CSV, 'sample'));
+
+  // ---- data from the bookmarklet (opened from a Jira page) ----
+  // Only messages from a Jira Cloud origin that is our opener are accepted.
+  const JIRA_ORIGIN = /^https:\/\/[a-z0-9][a-z0-9-]*\.(atlassian\.net|jira\.com)$/;
+
+  function jiraStatus(msg, isError) {
+    const p = $('jira-status');
+    p.textContent = msg;
+    p.className = isError ? 'error' : 'hint';
+    $('step-jira').hidden = false;
+  }
+
+  function toDay(v) {
+    if (typeof v !== 'string' || !v) return null;
+    const p = dates.parseDate(v.slice(0, 10), null);
+    return p.day != null ? p.day : null;
+  }
+
+  function loadFromJira(data) {
+    const items = Array.isArray(data.items) ? data.items.slice(0, 20000) : [];
+    const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+    const records = items
+      .filter((x) => x && columns.KEY_RE.test(str(x.key)))
+      .map((x) => ({
+        key: str(x.key), id: str(x.id), summary: str(x.summary),
+        parentKey: columns.KEY_RE.test(str(x.parentKey)) ? str(x.parentKey) : '',
+        parentId: /^\d+$/.test(str(x.parentId)) ? str(x.parentId) : '',
+        statusCategory: str(x.statusCategory), resolution: str(x.resolution), status: '',
+        start: toDay(x.start), due: toDay(x.due), invalid: [],
+      }));
+    // A new source replaces any CSV on screen.
+    table = null; detected = null; counted = false;
+    $('step-columns').hidden = true;
+    $('step-result').hidden = true;
+    const notes = [`Read ${records.length} work items from Jira.`];
+    notes.push(data.startField ? `Start date field: "${str(data.startField)}".` : 'No start date field was found, so start dates are treated as empty.');
+    if (data.truncated) notes.push(`Only the first ${Number(data.max) || records.length} work items were read. Narrow the JQL to check the rest.`);
+    jiraStatus(notes.join(' '), false);
+    renderChecks(records, { source: 'jira', hasStatusCategory: true, hasResolution: true });
+  }
+
+  function jiraError(data) {
+    const s = Number(data.status) || 0;
+    const msg = s === 400 ? 'Jira rejected the JQL. Check the query and run the bookmarklet again.'
+      : s === 401 || s === 403 ? 'Jira refused the request. Make sure you are logged in and can see these work items.'
+        : s === 429 ? 'Jira is limiting requests right now. Wait a minute and try again.'
+          : `Could not read from Jira${s ? ` (HTTP ${s})` : ''}. Try again, or use the CSV export.`;
+    jiraStatus(msg, true);
+  }
+
+  window.addEventListener('message', (e) => {
+    if (!JIRA_ORIGIN.test(e.origin) || e.source !== window.opener) return;
+    const d = e.data;
+    if (!d || d.v !== 1) return;
+    if (d.type === 'edc-data') loadFromJira(d);
+    else if (d.type === 'edc-error') jiraError(d);
+  });
+
+  if (location.hash === '#from-jira') {
+    if (window.opener) {
+      jiraStatus('Reading work items from Jira…', false);
+      window.opener.postMessage({ type: 'edc-ready', v: 1 }, '*');   // carries no data
+    } else {
+      jiraStatus('This window lost its connection to Jira (some Jira sites block it). Please use the CSV export instead.', true);
+    }
+  }
+
+  // Bookmarklet install link (dragged to the bookmarks bar; clicking it here does nothing).
+  const bm = $('bookmarklet');
+  if (bm && EDC.bookmarkletSource) bm.href = 'javascript:' + encodeURIComponent('(' + EDC.bookmarkletSource + ')()');
+  if (bm) bm.addEventListener('click', (e) => { e.preventDefault(); $('bm-hint').hidden = false; });
 
   $('dev-banner').hidden = !EDC.track.isDev();
   EDC.track.pageView();

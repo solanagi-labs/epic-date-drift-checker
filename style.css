@@ -29,3 +29,4 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); color: var(--muted
 .parent .sev { display: inline-block; min-width: 56px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
 .parent .fix { font-weight: 600; } .parent ul { margin: 4px 0; padding-left: 20px; }
 .mono { font-family: ui-monospace, monospace; }
+.bm-link { display: inline-block; padding: 2px 10px; border: 1px dashed var(--accent); border-radius: 6px; font-weight: 600; }

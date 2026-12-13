@@ -5,7 +5,8 @@ Your CSV never leaves your computer.
 
 Status: **work in progress** — CSV loading, column detection, date parsing and the checks
 (parent dates vs children, children later than the parent, overdue children, missing dates) work.
-Coming next: a bookmarklet (no CSV needed), result CSV / JQL export.
+A bookmarklet reads the same data from Jira Cloud without a CSV (see the page).
+Coming next: result CSV / JQL export.
 
 ## Run locally
 Open `index.html` in a browser. No build step, no server needed.
@@ -27,7 +28,8 @@ Open `index.html` in a browser. No build step, no server needed.
 - `js/columns.js` — multilingual column detection; parent columns classified by value
 - `js/csvload.js` — CSV → minimal records
 - `js/checks.js` — the checks per parent
-- `js/analytics.js` — anonymous usage counts
+- `js/bookmarklet.js` — source of the bookmarklet (read-only Jira REST calls, hands data over with postMessage)
+- `js/analytics.js` — anonymous usage counts (a Jira site address is never sent as referrer)
 - `js/app.js` — page wiring
 - `vendor/papaparse.min.js` — Papa Parse 5.7.1 (MIT, see `vendor/papaparse.LICENSE`)
 

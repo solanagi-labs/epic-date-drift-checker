@@ -36,6 +36,22 @@
       <button type="button" id="sample">Try sample data</button>
     </div>
     <p id="load-error" class="error" hidden></p>
+    <details id="bm-box">
+      <summary>No CSV? Use the bookmarklet</summary>
+      <ol>
+        <li>Drag this link to your bookmarks bar: <a id="bookmarklet" class="bm-link" href="#">Check dates in Jira</a></li>
+        <li>Open your Jira Cloud project (board, backlog, timeline or a work item) and click the bookmark.</li>
+        <li>Confirm the JQL. The results open in a new window here.</li>
+      </ol>
+      <p id="bm-hint" class="warn" hidden>Drag the link to your bookmarks bar, then click it on a Jira page — not here.</p>
+      <p class="hint">The bookmark reads work items with your own Jira login and passes them straight to this page
+         in your browser. It never changes Jira, and it does not read people fields.</p>
+    </details>
+  </section>
+
+  <section id="step-jira" hidden>
+    <h2>Loaded from Jira</h2>
+    <p id="jira-status" class="hint"></p>
   </section>
 
   <section id="step-columns" hidden>
@@ -91,6 +107,8 @@
           Browser and system, screen size, country, region, language and single page views are turned off.
           To count visitors, GoatCounter keeps a random session id in memory for a few hours; it does not store
           IP addresses. Nothing from your CSV is sent — no keys, summaries, column names, values or file name.</li>
+      <li>Bookmarklet: it reads work items with your own Jira login (read only) and passes them to this page
+          inside your browser. Your Jira site address is never sent to the counter.</li>
       <li>Hosting: this page is served by GitHub Pages. GitHub logs visitor IP addresses for security
           (see GitHub's privacy statement). This tool itself stores nothing about you.</li>
       <li>The source code is open (MIT License), so you can check all of the above.</li>
@@ -111,6 +129,7 @@
 <script src="js/csvload.js"></script>
 <script src="js/checks.js"></script>
 <script src="js/sample.js"></script>
+<script src="js/bookmarklet.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
