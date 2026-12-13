@@ -1,5 +1,0 @@
-vendor/goatcounter-count.js is count.js from GoatCounter
-https://github.com/arp242/goatcounter (public/count.js, commit c031008)
-Released under the ISC license: https://opensource.org/licenses/ISC
-(as stated in the file header). It is served from this site instead of gc.zgo.at,
-so the only outbound connection is the counter endpoint.
