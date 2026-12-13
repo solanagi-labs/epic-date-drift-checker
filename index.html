@@ -8,7 +8,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://solanagi-labs.goatcounter.com; connect-src https://solanagi-labs.goatcounter.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Epic Date Drift Checker for Jira</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261213b">
 </head>
 <body>
 <header>
@@ -39,9 +39,9 @@
     <details id="bm-box">
       <summary>No CSV? Use the bookmarklet</summary>
       <ol>
-        <li>Drag this link to your bookmarks bar: <a id="bookmarklet" class="bm-link" href="#">Check dates in Jira</a></li>
+        <li>Drag this link to your bookmarks bar: <a id="bookmarklet" class="bm-link">Check dates in Jira</a></li>
         <li>Open your Jira Cloud project (board, backlog, timeline or a work item) and click the bookmark.</li>
-        <li>Confirm the JQL. The results open in a new window here.</li>
+        <li>A new window opens here. Check the JQL and press "Check".</li>
       </ol>
       <p id="bm-hint" class="warn" hidden>Drag the link to your bookmarks bar, then click it on a Jira page — not here.</p>
       <p class="hint">The bookmark reads work items with your own Jira login and passes them straight to this page
@@ -50,7 +50,12 @@
   </section>
 
   <section id="step-jira" hidden>
-    <h2>Loaded from Jira</h2>
+    <h2>Check from Jira</h2>
+    <form id="jql-form">
+      <label for="jql">JQL (include both the parents and their children)</label>
+      <div class="jql-row"><input id="jql" type="text" spellcheck="false" autocomplete="off">
+      <button type="submit" id="jql-run">Check</button></div>
+    </form>
     <p id="jira-status" class="hint"></p>
   </section>
 
@@ -121,15 +126,15 @@
 
 <script data-goatcounter="https://solanagi-labs.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true, "no_events": true}'
-        src="vendor/goatcounter-count.js"></script>
-<script src="vendor/papaparse.min.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/dates.js"></script>
-<script src="js/columns.js"></script>
-<script src="js/csvload.js"></script>
-<script src="js/checks.js"></script>
-<script src="js/sample.js"></script>
-<script src="js/bookmarklet.js"></script>
-<script src="js/app.js"></script>
+        src="vendor/goatcounter-count.js?v=20261213b"></script>
+<script src="vendor/papaparse.min.js?v=20261213b"></script>
+<script src="js/analytics.js?v=20261213b"></script>
+<script src="js/dates.js?v=20261213b"></script>
+<script src="js/columns.js?v=20261213b"></script>
+<script src="js/csvload.js?v=20261213b"></script>
+<script src="js/checks.js?v=20261213b"></script>
+<script src="js/sample.js?v=20261213b"></script>
+<script src="js/bookmarklet.js?v=20261213b"></script>
+<script src="js/app.js?v=20261213b"></script>
 </body>
 </html>

@@ -30,3 +30,6 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); color: var(--muted
 .parent .fix { font-weight: 600; } .parent ul { margin: 4px 0; padding-left: 20px; }
 .mono { font-family: ui-monospace, monospace; }
 .bm-link { display: inline-block; padding: 2px 10px; border: 1px dashed var(--accent); border-radius: 6px; font-weight: 600; }
+.jql-row { display: flex; gap: 8px; margin-top: 4px; }
+.jql-row input { flex: 1; font: 14px ui-monospace, monospace; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+button:disabled { opacity: 0.5; cursor: default; }

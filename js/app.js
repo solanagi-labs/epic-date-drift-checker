@@ -343,24 +343,54 @@
 
   function jiraError(data) {
     const s = Number(data.status) || 0;
-    const msg = s === 400 ? 'Jira rejected the JQL. Check the query and run the bookmarklet again.'
+    const msg = s === 400 ? 'Jira rejected the JQL. Fix the query and press "Check" again.'
       : s === 401 || s === 403 ? 'Jira refused the request. Make sure you are logged in and can see these work items.'
         : s === 429 ? 'Jira is limiting requests right now. Wait a minute and try again.'
           : `Could not read from Jira${s ? ` (HTTP ${s})` : ''}. Try again, or use the CSV export.`;
     jiraStatus(msg, true);
   }
 
+  let jiraOrigin = null;   // set once the bookmarklet on a Jira page says hello
+
+  function setRunEnabled(on) { $('jql-run').disabled = !on; }
+
   window.addEventListener('message', (e) => {
     if (!JIRA_ORIGIN.test(e.origin) || e.source !== window.opener) return;
+    if (jiraOrigin && e.origin !== jiraOrigin) return;
     const d = e.data;
     if (!d || d.v !== 1) return;
-    if (d.type === 'edc-data') loadFromJira(d);
-    else if (d.type === 'edc-error') jiraError(d);
+    if (d.type === 'edc-ping') {
+      window.opener.postMessage({ type: 'edc-ready', v: 1 }, e.origin);   // carries no data
+    } else if (d.type === 'edc-hello') {
+      jiraOrigin = e.origin;
+      const key = typeof d.project === 'string' && /^[A-Z][A-Z0-9_]*$/.test(d.project) ? d.project : '';
+      if (!$('jql').value) $('jql').value = key ? `project = "${key}" ORDER BY key` : '';
+      jiraStatus('Connected to your Jira site. Check the JQL and press "Check".', false);
+      setRunEnabled(true);
+    } else if (d.type === 'edc-data') {
+      setRunEnabled(true);
+      loadFromJira(d);
+    } else if (d.type === 'edc-error') {
+      setRunEnabled(true);
+      jiraError(d);
+    }
+  });
+
+  $('jql-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const jql = $('jql').value.trim();
+    if (!jiraOrigin || !window.opener) { jiraStatus('The Jira window is closed. Click the bookmark on a Jira page again.', true); return; }
+    if (!jql) { jiraStatus('Please enter a JQL query.', true); return; }
+    setRunEnabled(false);
+    jiraStatus('Reading work items from Jira…', false);
+    window.opener.postMessage({ type: 'edc-run', v: 1, jql }, jiraOrigin);
   });
 
   if (location.hash === '#from-jira') {
+    $('step-jira').hidden = false;
+    setRunEnabled(false);
     if (window.opener) {
-      jiraStatus('Reading work items from Jira…', false);
+      jiraStatus('Connecting to Jira…', false);
       window.opener.postMessage({ type: 'edc-ready', v: 1 }, '*');   // carries no data
     } else {
       jiraStatus('This window lost its connection to Jira (some Jira sites block it). Please use the CSV export instead.', true);
@@ -369,7 +399,10 @@
 
   // Bookmarklet install link (dragged to the bookmarks bar; clicking it here does nothing).
   const bm = $('bookmarklet');
+  // The link gets an href only when the source loaded, so an empty link cannot be dragged by mistake.
   if (bm && EDC.bookmarkletSource) bm.href = 'javascript:' + encodeURIComponent('(' + EDC.bookmarkletSource + ')()');
+  else if (bm) $('bm-hint').textContent = 'The bookmarklet did not load. Reload this page with Ctrl+Shift+R (Cmd+Shift+R on a Mac).';
+  if (bm && !EDC.bookmarkletSource) $('bm-hint').hidden = false;
   if (bm) bm.addEventListener('click', (e) => { e.preventDefault(); $('bm-hint').hidden = false; });
 
   $('dev-banner').hidden = !EDC.track.isDev();
