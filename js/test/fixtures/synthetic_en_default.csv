@@ -1,4 +1,0 @@
-Summary,Issue key,Issue id,Issue Type,Status,Assignee,Reporter,Parent,Parent summary,Status Category,Resolution,Due date,Custom field (Start date),Sprint,Sprint
-Epic A,ABC-1,20001,Epic,In Progress,x,y,,,In Progress,,20/Dec/26 12:00 AM,01/Dec/26 12:00 AM,,
-Story 1,ABC-2,20002,Story,Done,x,y,20001,Epic A,Done,Done,31/Dec/26 5:30 PM,15/Dec/26 9:00 AM,Sprint 1,Sprint 2
-Story 2,ABC-3,20003,Story,To Do,x,y,20001,Epic A,To Do,,,,,
