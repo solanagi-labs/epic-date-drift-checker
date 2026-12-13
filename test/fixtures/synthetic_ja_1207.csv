@@ -1,0 +1,15 @@
+﻿要約,課題キー,課題 ID,課題タイプ,ステータス,担当者,報告者,親,親キー,Parent summary,ステータス カテゴリ,解決状況,期限,カスタム フィールド (開始日)
+Test epic 0,PORT-1,10001,エピック,進行中,user-a,user-b,,,,In Progress,,,
+Test story,PORT-2,10002,ストーリー,進行中,user-a,user-b,10001,PORT-1,Test epic 0,In Progress,,,
+Test subtask A,PORT-3,10003,Subtask,To Do,user-a,user-b,10002,PORT-2,Test story,To Do,,19/11/26 12:00 午前,
+Test subtask B,PORT-4,10004,Subtask,To Do,user-a,user-b,10002,PORT-2,Test story,To Do,,,
+E1 drift,PORT-5,10005,エピック,To Do,,user-b,,,,To Do,,20/12/26 12:00 午前,01/12/26 12:00 午前
+E2 no dates,PORT-6,10006,エピック,To Do,,user-b,,,,To Do,,,
+E3 missing,PORT-7,10007,エピック,To Do,,user-b,,,,To Do,,31/12/26 12:00 午前,01/12/26 12:00 午前
+E1 child 1,PORT-8,10008,ストーリー,To Do,,user-b,10005,PORT-5,E1 drift,To Do,,10/12/26 12:00 午前,01/12/26 12:00 午前
+E1 child 2,PORT-9,10009,ストーリー,To Do,,user-b,10005,PORT-5,E1 drift,To Do,,31/12/26 12:00 午前,15/12/26 12:00 午前
+E2 child 1,PORT-10,10010,ストーリー,To Do,,user-b,10006,PORT-6,E2 no dates,To Do,,12/12/26 12:00 午前,05/12/26 12:00 午前
+E2 child 2,PORT-11,10011,ストーリー,To Do,,user-b,10006,PORT-6,E2 no dates,To Do,,18/12/26 12:00 午前,10/12/26 12:00 午前
+E3 child 1,PORT-12,10012,ストーリー,To Do,,user-b,10007,PORT-7,E3 missing,To Do,,10/12/26 12:00 午前,01/12/26 12:00 午前
+E3 child 2,PORT-13,10013,ストーリー,To Do,,user-b,10007,PORT-7,E3 missing,To Do,,,
+

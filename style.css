@@ -1,0 +1,31 @@
+:root { --fg: #1d1d1f; --muted: #5f6368; --line: #d0d4da; --bg: #fff; --accent: #0b5cad; --warn: #8a5a00; --err: #b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 860px; padding: 16px; font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+header p, .hint { color: var(--muted); }
+#drop { border: 2px dashed var(--line); border-radius: 8px; padding: 24px; text-align: center; }
+#drop.over { border-color: var(--accent); background: #f0f6ff; }
+.button, button { display: inline-block; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+button#sample { background: #fff; color: var(--accent); }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td.ok { color: #1e7a34; } td.missing { color: var(--err); }
+select { font: inherit; max-width: 100%; }
+#date-order { margin-top: 12px; }
+dl { display: grid; grid-template-columns: max-content auto; gap: 2px 16px; }
+dt { color: var(--muted); } dd { margin: 0; }
+.warn { color: var(--warn); } .error { color: var(--err); }
+pre { background: #f6f8fa; padding: 8px; overflow-x: auto; font-size: 13px; }
+footer { margin-top: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+.totals { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.totals div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.totals dt { font-size: 13px; } .totals dd { font-size: 1.3rem; font-weight: 600; }
+.parent { border: 1px solid var(--line); border-left-width: 6px; border-radius: 6px; margin: 8px 0; padding: 6px 12px; }
+.parent.red { border-left-color: #c5221f; } .parent.yellow { border-left-color: #e2a400; }
+.parent.grey { border-left-color: #9aa0a6; } .parent.ok { border-left-color: #1e7a34; }
+.parent summary { cursor: pointer; font-weight: 600; }
+.parent .sev { display: inline-block; min-width: 56px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.parent .fix { font-weight: 600; } .parent ul { margin: 4px 0; padding-left: 20px; }
+.mono { font-family: ui-monospace, monospace; }
