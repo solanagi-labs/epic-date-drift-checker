@@ -130,6 +130,7 @@
     if (missing.length || (det.needed && order == null)) {
       $('step-result').hidden = true;
       $('step-checks').hidden = true;
+      $('step-export').hidden = true;
       if (missing.length) notes.appendChild(el('li', 'Missing: ' + missing.join(', ')));
       return;
     }
@@ -234,6 +235,75 @@
     return s;
   }
 
+  // ---- filters and exports (P1) ----
+  let lastRes = null, lastRecords = [], exportedKinds = new Set(), activeFilter = 'all';
+  const FILTERS = [['all', 'All'], ['range', 'Out of range'], ['late', 'Late vs parent'], ['overdue', 'Overdue'],
+    ['missing', 'Missing dates'], ['info', 'Info'], ['ok', 'OK']];
+
+  function applyFilter() {
+    for (const box of $('parent-list').children) {
+      box.hidden = activeFilter !== 'all' && !box.dataset.cats.split(' ').includes(activeFilter);
+    }
+    for (const b of $('filters').children) b.setAttribute('aria-pressed', String(b.dataset.f === activeFilter));
+  }
+
+  function renderFilters(res) {
+    const bar = $('filters');
+    bar.textContent = '';
+    const count = (f) => (f === 'all' ? res.results.length : res.results.filter((r) => EDC.exporter.categories(r).includes(f)).length);
+    for (const [f, label] of FILTERS) {
+      const n = count(f);
+      if (f !== 'all' && n === 0) continue;
+      const b = el('button', label, 'tab');   // no count here: the tiles above count items, the tabs filter parents
+      b.type = 'button';
+      b.dataset.f = f;
+      b.addEventListener('click', () => { activeFilter = f; applyFilter(); });
+      bar.appendChild(b);
+    }
+    activeFilter = 'all';
+    applyFilter();
+  }
+
+  function noteExport(kind, msg) {
+    $('export-status').textContent = msg;
+    if (!exportedKinds.has(kind)) { exportedKinds.add(kind); EDC.track.exported(kind); }
+  }
+
+  function copyText(text, kind, msg) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) noteExport(kind, msg); else $('export-status').textContent = 'Could not copy. Your browser blocked the clipboard.';
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => noteExport(kind, msg), fallback);
+    } else fallback();
+  }
+
+  $('dl-csv').addEventListener('click', () => {
+    if (!lastRes) return;
+    const rows = EDC.exporter.buildRows(lastRes, lastRecords, { withSummary: $('with-summary').checked });
+    const blob = new Blob([EDC.exporter.buildCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `epic-date-drift-${D(TODAY.day)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    noteExport('csv', `Downloaded ${rows.length} rows.`);
+  });
+  $('copy-fix').addEventListener('click', () => {
+    if (!lastRes) return;
+    copyText(EDC.exporter.buildFixText(lastRes, lastRecords, { withSummary: $('with-summary').checked }), 'fixlist', 'Fix list copied.');
+  });
+  $('copy-jql').addEventListener('click', () => {
+    if (!lastRes) return;
+    copyText(EDC.exporter.buildJql(lastRes.results), 'jql', 'JQL for all flagged work items copied. Paste it into the Jira search.');
+  });
+
   // opts: { source: 'file' | 'sample' | 'jira', hasStatusCategory, hasResolution }
   function renderChecks(records, opts) {
     const res = EDC.checks.runChecks(records, {
@@ -259,6 +329,7 @@
     list.textContent = '';
     for (const r of res.results) {
       const box = el('details', null, 'parent ' + r.severity);
+      box.dataset.cats = EDC.exporter.categories(r).join(' ');
       box.open = r.severity === 'red' || r.severity === 'yellow';
       const sum = el('summary');
       sum.appendChild(el('span', r.severity === 'ok' ? 'OK' : r.severity, 'sev'));
@@ -270,9 +341,19 @@
       const ul = el('ul');
       for (const line of findingLines(r)) ul.appendChild(el('li', line));
       if (ul.firstChild) box.appendChild(ul);
+      if (r.severity !== 'ok') {
+        const b = el('button', 'Copy JQL', 'small');
+        b.type = 'button';
+        b.addEventListener('click', () => copyText(EDC.exporter.buildJql([r]), 'jql', `JQL for ${r.key} copied.`));
+        box.appendChild(b);
+      }
       list.appendChild(box);
     }
+    lastRes = res; lastRecords = records; exportedKinds = new Set();
+    renderFilters(res);
+    $('export-status').textContent = '';
     $('step-checks').hidden = false;
+    $('step-export').hidden = t.parents === 0;
 
     // Usage count: once per load, only when a check actually produced results.
     if (!counted && t.parents > 0) {

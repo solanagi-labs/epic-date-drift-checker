@@ -8,7 +8,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://solanagi-labs.goatcounter.com; connect-src https://solanagi-labs.goatcounter.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Epic Date Drift Checker for Jira</title>
-<link rel="stylesheet" href="style.css?v=20261213b">
+<link rel="stylesheet" href="style.css?v=20261213c">
 </head>
 <body>
 <header>
@@ -95,7 +95,20 @@
     <p id="today-line" class="hint"></p>
     <dl id="totals" class="totals"></dl>
     <ul id="check-notes" class="hint"></ul>
+    <div id="filters" role="toolbar" aria-label="Filter"></div>
     <div id="parent-list"></div>
+  </section>
+
+  <section id="step-export" hidden>
+    <h2>5. Export</h2>
+    <p class="hint">Fix the dates in Jira yourself: paste the JQL into the Jira search to open exactly these work items.</p>
+    <label><input type="checkbox" id="with-summary"> Include summaries (off by default, so lists you paste into chats show keys only)</label>
+    <div class="export-row">
+      <button type="button" id="dl-csv">Download results CSV</button>
+      <button type="button" id="copy-fix">Copy fix list</button>
+      <button type="button" id="copy-jql">Copy JQL (all flagged)</button>
+    </div>
+    <p id="export-status" class="hint" aria-live="polite"></p>
   </section>
 </main>
 
@@ -126,15 +139,16 @@
 
 <script data-goatcounter="https://solanagi-labs.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true, "no_events": true}'
-        src="vendor/goatcounter-count.js?v=20261213b"></script>
-<script src="vendor/papaparse.min.js?v=20261213b"></script>
-<script src="js/analytics.js?v=20261213b"></script>
-<script src="js/dates.js?v=20261213b"></script>
-<script src="js/columns.js?v=20261213b"></script>
-<script src="js/csvload.js?v=20261213b"></script>
-<script src="js/checks.js?v=20261213b"></script>
-<script src="js/sample.js?v=20261213b"></script>
-<script src="js/bookmarklet.js?v=20261213b"></script>
-<script src="js/app.js?v=20261213b"></script>
+        src="vendor/goatcounter-count.js?v=20261213c"></script>
+<script src="vendor/papaparse.min.js?v=20261213c"></script>
+<script src="js/analytics.js?v=20261213c"></script>
+<script src="js/dates.js?v=20261213c"></script>
+<script src="js/columns.js?v=20261213c"></script>
+<script src="js/csvload.js?v=20261213c"></script>
+<script src="js/checks.js?v=20261213c"></script>
+<script src="js/export.js?v=20261213c"></script>
+<script src="js/sample.js?v=20261213c"></script>
+<script src="js/bookmarklet.js?v=20261213c"></script>
+<script src="js/app.js?v=20261213c"></script>
 </body>
 </html>

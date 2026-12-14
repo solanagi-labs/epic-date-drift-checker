@@ -6,7 +6,7 @@ Your CSV never leaves your computer.
 Status: **work in progress** — CSV loading, column detection, date parsing and the checks
 (parent dates vs children, children later than the parent, overdue children, missing dates) work.
 A bookmarklet reads the same data from Jira Cloud without a CSV (see the page).
-Coming next: result CSV / JQL export.
+Results can be exported as a CSV (formula-safe, UTF-8 with BOM), a plain-text fix list, and JQL to open the flagged work items in Jira.
 
 ## Run locally
 Open `index.html` in a browser. No build step, no server needed.
@@ -28,6 +28,7 @@ Open `index.html` in a browser. No build step, no server needed.
 - `js/columns.js` — multilingual column detection; parent columns classified by value
 - `js/csvload.js` — CSV → minimal records
 - `js/checks.js` — the checks per parent
+- `js/export.js` — results CSV, fix list, JQL, filter categories
 - `js/bookmarklet.js` — source of the bookmarklet (read-only Jira REST calls, hands data over with postMessage)
 - `js/analytics.js` — anonymous usage counts (a Jira site address is never sent as referrer)
 - `js/app.js` — page wiring

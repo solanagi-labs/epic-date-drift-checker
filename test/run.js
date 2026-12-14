@@ -9,6 +9,7 @@ require('../js/dates.js');
 require('../js/columns.js');
 require('../js/csvload.js');
 require('../js/checks.js');
+require('../js/export.js');
 const { dates, columns, csv } = globalThis.EDC;
 
 let passed = 0;
@@ -192,6 +193,62 @@ t('done children are not overdue; parent id path works', () => {
 t('todayFrom ignores bad values', () => {
   assert.strictEqual(checks.todayFrom('?today=2026-02-30').fixed, false);
   assert.strictEqual(checks.todayFrom('?dev=1&today=2026-12-15').fixed, true);
+});
+
+// ---- P1 outputs: results CSV, JQL, fix list ----
+function recordsOf(file) {
+  const tb = load(file);
+  const { mapping } = columns.detectColumns(tb.headers, tb.rows);
+  return csv.extractRecords(tb, mapping, dates.detectOrder(csv.dateValues(tb, mapping)).order).records;
+}
+const { exporter } = globalThis.EDC;
+t('export: rows and CSV', () => {
+  const res = runOn('synthetic_ja_1207.csv', '2026-12-15');
+  const recs = recordsOf('synthetic_ja_1207.csv');
+  const rows = exporter.buildRows(res, recs, { withSummary: false });
+  assert.strictEqual(rows.length, 17);
+  const p5 = rows.filter((r) => r.parent_key === 'PORT-5').map((r) => [r.check, r.item_key, r.current, r.suggested]);
+  assert.deepStrictEqual(p5, [
+    ['parent_ends_before_child', 'PORT-5', '2026-12-20', '2026-12-31'],
+    ['child_due_after_parent', 'PORT-9', '2026-12-31', '2026-12-20'],
+    ['child_overdue', 'PORT-8', '2026-12-10', ''],
+  ]);
+  assert.ok(rows.every((r) => r.parent_summary === '' && r.item_summary === ''));
+  const text = exporter.buildCsv(rows);
+  assert.ok(text.startsWith('﻿parent_key,parent_summary,check,'));
+  assert.strictEqual(text.trim().split('\r\n').length, 18);
+  const withSum = exporter.buildRows(res, recs, { withSummary: true });
+  assert.strictEqual(withSum.find((r) => r.item_key === 'PORT-5').item_summary, 'E1 drift');
+});
+t('export: formula-like values are neutralised', () => {
+  assert.strictEqual(exporter.safeCell('=HYPERLINK("x")'), "'=HYPERLINK(\"x\")");
+  assert.strictEqual(exporter.safeCell('+1'), "'+1");
+  assert.strictEqual(exporter.safeCell('2026-12-31'), '2026-12-31');
+  const csvText = exporter.buildCsv([{ parent_key: 'A-1', parent_summary: '=1+1', check: 'x' }]);
+  assert.ok(csvText.includes(",'=1+1,"));
+});
+t('export: JQL', () => {
+  const res = runOn('synthetic_ja_1207.csv', '2026-12-15');
+  const p5 = res.results.find((r) => r.key === 'PORT-5');
+  assert.strictEqual(exporter.buildJql([p5]), 'key in (PORT-5, PORT-8, PORT-9) ORDER BY key');
+  assert.strictEqual(exporter.buildJql(res.results),
+    'key in (PORT-1, PORT-2, PORT-3, PORT-4, PORT-5, PORT-6, PORT-7, PORT-8, PORT-9, PORT-10, PORT-12, PORT-13) ORDER BY key');
+});
+t('export: fix list', () => {
+  const res = runOn('synthetic_ja_1207.csv', '2026-12-15');
+  const txt = exporter.buildFixText(res, recordsOf('synthetic_ja_1207.csv'), { withSummary: false });
+  const lines = txt.split('\n');
+  assert.strictEqual(lines[0], 'PORT-5: set Due date → 2026-12-31');
+  assert.ok(lines.includes('  - PORT-9: due 2026-12-31 is after the parent'));
+  assert.ok(lines.includes('PORT-1: no date suggestion (children have no dates)'));
+  assert.ok(lines.includes('PORT-7: parent dates OK'));
+  assert.ok(!txt.includes('E1 drift'));
+});
+t('export: filter categories', () => {
+  const res = runOn('synthetic_ja_1207.csv', '2026-12-15');
+  const cat = Object.fromEntries(res.results.map((r) => [r.key, exporter.categories(r)]));
+  assert.deepStrictEqual(cat['PORT-5'], ['range', 'late', 'overdue']);
+  assert.deepStrictEqual(cat['PORT-7'], ['overdue', 'missing', 'info']);
 });
 
 // ---- missing columns are reported, not guessed ----
