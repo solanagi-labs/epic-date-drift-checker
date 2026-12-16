@@ -8,13 +8,13 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://solanagi-labs.goatcounter.com; connect-src https://solanagi-labs.goatcounter.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Epic Date Drift Checker for Jira</title>
-<link rel="stylesheet" href="style.css?v=20261213c">
+<link rel="stylesheet" href="style.css?v=20261214a">
 </head>
 <body>
 <header>
   <h1>Epic Date Drift Checker</h1>
   <p>Find epics whose dates don't match their child work items.
-     Runs in your browser — your CSV never leaves your computer.</p>
+     Runs in your browser — your data never leaves it.</p>
 </header>
 
 <p id="dev-banner" class="warn" hidden>Dev mode: visits from this browser are not counted. Open with ?dev=0 to count again.</p>
@@ -27,7 +27,7 @@
       <ol>
         <li>In Jira, search with JQL, for example <code>project = ABC ORDER BY key</code>.</li>
         <li>Add the columns <em>Parent</em>, <em>Start date</em>, <em>Due date</em> and <em>Status Category</em>.</li>
-        <li>Choose <em>Export</em> &rarr; <em>Export CSV (current fields)</em>.</li>
+        <li>Choose <em>Export</em> and a CSV export (the current fields are enough).</li>
       </ol>
     </details>
     <div id="drop" tabindex="0">
@@ -45,7 +45,7 @@
       </ol>
       <p id="bm-hint" class="warn" hidden>Drag the link to your bookmarks bar, then click it on a Jira page — not here.</p>
       <p class="hint">The bookmark reads work items with your own Jira login and passes them straight to this page
-         in your browser. It never changes Jira, and it does not read people fields.</p>
+         inside your browser. It never changes Jira and does not read people fields.</p>
     </details>
   </section>
 
@@ -61,7 +61,7 @@
 
   <section id="step-columns" hidden>
     <h2>2. Columns</h2>
-    <p class="hint">Column names depend on your Jira language. Pick another column if a guess is wrong.
+    <p class="hint">Column names follow your Jira language. If a guess is wrong, pick another column.
        Columns about people (assignee, reporter…) are never read.</p>
     <table id="column-table"><tbody></tbody></table>
     <div id="date-order">
@@ -85,7 +85,7 @@
       <ul id="invalid-list"></ul>
     </div>
     <details>
-      <summary>Diagnostics (no data from your file — safe to share)</summary>
+      <summary>Diagnostics (column names and counts only — safe to share)</summary>
       <pre id="diagnostics"></pre>
     </details>
   </section>
@@ -94,6 +94,10 @@
     <h2>4. Checks</h2>
     <p id="today-line" class="hint"></p>
     <dl id="totals" class="totals"></dl>
+    <p class="hint legend"><b>Out of range</b>: the parent has no dates, or they don't cover its children ·
+       <b>Late vs parent</b>: a child is due after its parent ·
+       <b>Overdue</b>: a child is past its due date and not done ·
+       <b>Missing dates</b>: a child has no start or due date</p>
     <ul id="check-notes" class="hint"></ul>
     <div id="filters" role="toolbar" aria-label="Filter"></div>
     <div id="parent-list"></div>
@@ -101,8 +105,8 @@
 
   <section id="step-export" hidden>
     <h2>5. Export</h2>
-    <p class="hint">Fix the dates in Jira yourself: paste the JQL into the Jira search to open exactly these work items.</p>
-    <label><input type="checkbox" id="with-summary"> Include summaries (off by default, so lists you paste into chats show keys only)</label>
+    <p class="hint">This tool never changes Jira. To fix the dates, paste the JQL into the Jira search: it opens exactly these work items.</p>
+    <label><input type="checkbox" id="with-summary"> Include summaries (off by default, so anything you paste into a chat shows keys only)</label>
     <div class="export-row">
       <button type="button" id="dl-csv">Download results CSV</button>
       <button type="button" id="copy-fix">Copy fix list</button>
@@ -122,7 +126,7 @@
           using <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>. No cookies.
           What is stored: the page address, the page you came from, and the event name
           (for example "csv_checked" with a row-count range such as "100-999").
-          Browser and system, screen size, country, region, language and single page views are turned off.
+          Collection of browser and system, screen size, country, region, language and individual page views is turned off.
           To count visitors, GoatCounter keeps a random session id in memory for a few hours; it does not store
           IP addresses. Nothing from your CSV is sent — no keys, summaries, column names, values or file name.</li>
       <li>Bookmarklet: it reads work items with your own Jira login (read only) and passes them to this page
@@ -132,23 +136,23 @@
       <li>The source code is open (MIT License), so you can check all of the above.</li>
     </ul>
   </details>
-  <p>Nothing from your CSV leaves your browser.
+  <p>Your data never leaves your browser.
      <a href="https://github.com/solanagi-labs/epic-date-drift-checker" rel="noopener">Source</a> (MIT) ·
      <a href="https://github.com/solanagi-labs/epic-date-drift-checker/issues" rel="noopener">Feedback</a></p>
 </footer>
 
 <script data-goatcounter="https://solanagi-labs.goatcounter.com/count"
         data-goatcounter-settings='{"no_onload": true, "no_events": true}'
-        src="vendor/goatcounter-count.js?v=20261213c"></script>
-<script src="vendor/papaparse.min.js?v=20261213c"></script>
-<script src="js/analytics.js?v=20261213c"></script>
-<script src="js/dates.js?v=20261213c"></script>
-<script src="js/columns.js?v=20261213c"></script>
-<script src="js/csvload.js?v=20261213c"></script>
-<script src="js/checks.js?v=20261213c"></script>
-<script src="js/export.js?v=20261213c"></script>
-<script src="js/sample.js?v=20261213c"></script>
-<script src="js/bookmarklet.js?v=20261213c"></script>
-<script src="js/app.js?v=20261213c"></script>
+        src="vendor/goatcounter-count.js?v=20261214a"></script>
+<script src="vendor/papaparse.min.js?v=20261214a"></script>
+<script src="js/analytics.js?v=20261214a"></script>
+<script src="js/dates.js?v=20261214a"></script>
+<script src="js/columns.js?v=20261214a"></script>
+<script src="js/csvload.js?v=20261214a"></script>
+<script src="js/checks.js?v=20261214a"></script>
+<script src="js/export.js?v=20261214a"></script>
+<script src="js/sample.js?v=20261214a"></script>
+<script src="js/bookmarklet.js?v=20261214a"></script>
+<script src="js/app.js?v=20261214a"></script>
 </body>
 </html>

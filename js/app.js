@@ -131,7 +131,7 @@
       $('step-result').hidden = true;
       $('step-checks').hidden = true;
       $('step-export').hidden = true;
-      if (missing.length) notes.appendChild(el('li', 'Missing: ' + missing.join(', ')));
+      if (missing.length) notes.appendChild(el('li', 'Required columns missing: ' + missing.join(', ')));
       return;
     }
     renderResult(det);
@@ -203,11 +203,11 @@
     const f = r.findings;
     const out = [];
     for (const x of f.range) {
-      if (x.code === '1a') out.push(`Parent ${x.side === 'start' ? 'Start date' : 'Due date'} is empty.`);
-      if (x.code === '1b') out.push(`Parent starts after its earliest child (${D(r.minStart)}).`);
-      if (x.code === '1c') out.push(`Parent ends before its latest child (${D(r.maxDue)}).`);
+      if (x.code === '1a') out.push(`The parent has no ${x.side === 'start' ? 'start date' : 'due date'}.`);
+      if (x.code === '1b') out.push(`The parent starts after its earliest child (start ${D(r.minStart)}).`);
+      if (x.code === '1c') out.push(`The parent ends before its latest child (due ${D(r.maxDue)}).`);
     }
-    for (const x of f.late) out.push(`${x.key} is due after the parent (${D(x.due)}).`);
+    for (const x of f.late) out.push(`${x.key} is due ${D(x.due)}, after the parent's due date.`);
     for (const x of f.parentOverdue) out.push(`${x.key} is not done, but the parent's due date (${D(r.due)}) has passed.`);
     for (const x of f.overdue) out.push(`${x.key} is overdue (due ${D(x.due)}, not done).`);
     for (const x of f.missing) {
@@ -216,8 +216,8 @@
     for (const x of f.badOrder) out.push(`${x.key} starts after it is due.`);
     for (const x of f.info) {
       out.push(x.side === 'due'
-        ? `Info: parent due date is ${x.days} days later than its latest child.`
-        : `Info: parent start date is ${x.days} days earlier than its earliest child.`);
+        ? `Info: the parent's due date is ${x.days} days later than its latest child's.`
+        : `Info: the parent's start date is ${x.days} days earlier than its earliest child's.`);
     }
     return out;
   }
@@ -228,10 +228,10 @@
     if (r.fix.due) parts.push(`set Due date → ${D(r.fix.due.value)}`);
     const partial = (r.fix.start && r.fix.start.partial) || (r.fix.due && r.fix.due.partial);
     const emptyNoHint = r.findings.range.some((x) => x.code === '1a' && !r.fix[x.side]);
-    if (!parts.length) return emptyNoHint ? 'Fix: no suggestion — the children have no dates for this.' : '';
-    let s = 'Fix: ' + parts.join(', ');
-    if (partial) s += ' (based only on children that have dates)';
-    if (emptyNoHint) s += '. The other date cannot be suggested — the children have no dates for it.';
+    if (!parts.length) return emptyNoHint ? 'No date to suggest — the children have no dates.' : '';
+    let s = 'Suggested fix: ' + parts.join(', ');
+    if (partial) s += ' (from the children that have dates)';
+    if (emptyNoHint) s += '. The other date cannot be suggested — the children have none.';
     return s;
   }
 
@@ -332,7 +332,7 @@
       box.dataset.cats = EDC.exporter.categories(r).join(' ');
       box.open = r.severity === 'red' || r.severity === 'yellow';
       const sum = el('summary');
-      sum.appendChild(el('span', r.severity === 'ok' ? 'OK' : r.severity, 'sev'));
+      sum.appendChild(el('span', { red: 'Fix', yellow: 'Check', grey: 'Info', ok: 'OK' }[r.severity], 'sev'));
       sum.appendChild(el('span', r.key + (r.summary ? '  ' + r.summary : ''), 'mono'));
       box.appendChild(sum);
       box.appendChild(el('p', `Parent ${D(r.start)} – ${D(r.due)}  |  Children ${D(r.minStart)} – ${D(r.maxDue)}  (${r.childCount} ${r.childCount === 1 ? "child" : "children"})`, 'mono'));
@@ -460,7 +460,7 @@
   $('jql-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const jql = $('jql').value.trim();
-    if (!jiraOrigin || !window.opener) { jiraStatus('The Jira window is closed. Click the bookmark on a Jira page again.', true); return; }
+    if (!jiraOrigin || !window.opener) { jiraStatus('The Jira tab was closed. Click the bookmark on a Jira page again.', true); return; }
     if (!jql) { jiraStatus('Please enter a JQL query.', true); return; }
     setRunEnabled(false);
     jiraStatus('Reading work items from Jira…', false);

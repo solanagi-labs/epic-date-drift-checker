@@ -38,3 +38,4 @@ button.tab { background: #fff; color: var(--accent); padding: 3px 10px; font-siz
 button.tab[aria-pressed="true"] { background: var(--accent); color: #fff; }
 button.small { background: #fff; color: var(--accent); padding: 2px 10px; font-size: 13px; margin: 4px 0; }
 .export-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.legend { font-size: 13px; margin-top: 0; }
